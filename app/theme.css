@@ -1,0 +1,53 @@
+:root {
+  /* Page */
+  --page-bg: #ffffff;
+  --page-text: #0a0a0a;
+
+  /* Header */
+  --header-bg: #ffffffcc; /* translucent */
+  --header-border: #e5e7eb; /* gray-200 */
+
+  /* Footer */
+  --footer-bg: #ffffff;
+  --footer-border: #e5e7eb;
+
+  /* Sidebar */
+  --sidebar-bg: transparent;
+  --sidebar-text: #0a0a0a;
+  --sidebar-hover-bg: #f3f4f6; /* gray-100 */
+  --sidebar-hover-text: #0a0a0a;
+  --card-bg: #efefef96;
+  --card-text: #3f2f8f;
+  --card-price: #3f2f8f;
+  --tag-bg: #e0b84d;
+  --tag-text: #3f2f8f;
+  --sidebar-active-bg: #3f2f8f;
+  --sidebar-active-text: #ffffff;
+  --muted-foreground: #3f2f8f; /* gray-500 */
+}
+
+/* Optional: dark mode overrides */
+/*
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #0b0b0b;
+    --page-text: #f5f5f5;
+    --header-bg: #0b0b0bcc;
+    --header-border: #1f2937;
+    --footer-bg: #0b0b0b;
+    --footer-border: #1f2937;
+    --sidebar-bg: transparent;
+    --sidebar-text: #f5f5f5;
+    --sidebar-hover-bg: #111827;
+    --sidebar-hover-text: #f5f5f5;
+    --card-bg: #d2a93f;
+    --card-text: #2a2170;
+    --card-price: #ffffff;
+    --tag-bg: #7281ff;
+    --tag-text: #ffffff;
+    --sidebar-active-bg: #2a2170;
+    --sidebar-active-text: #ffffff;
+    --muted-foreground: #9ca3af;
+  }
+}
+*/

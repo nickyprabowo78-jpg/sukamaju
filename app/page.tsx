@@ -1,102 +1,115 @@
 import Image from "next/image";
+import Link from "next/link";
+import prisma from "@/lib/prisma";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from "@/components/ui/card";
 
-export default function Home() {
+// Data comes from /api/products
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams?: { [key: string]: string | string[] | undefined };
+}) {
+  const categories = ["ALL", "Kopi Susu", "Kopi Hitam", "Selain Kopi"] as const;
+  type Category = (typeof categories)[number];
+
+  const enumToDisplay = (cat: "KOPI_SUSU" | "KOPI_HITAM" | "SELAIN_KOPI") =>
+    cat === "KOPI_SUSU" ? "Kopi Susu" : cat === "KOPI_HITAM" ? "Kopi Hitam" : "Selain Kopi";
+
+  const qp = typeof searchParams?.category === "string" ? searchParams!.category : "ALL";
+  const activeCat: Category = qp === "KOPI_SUSU" || qp === "KOPI_HITAM" || qp === "SELAIN_KOPI" ? enumToDisplay(qp) as Category : "ALL";
+
+  const where = qp === "KOPI_SUSU" || qp === "KOPI_HITAM" || qp === "SELAIN_KOPI" ? { category: qp as any } : undefined;
+  const products = await prisma.product.findMany({ where, orderBy: { createdAt: "desc" } });
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen flex flex-col">
+      <header className="border-b bg-[var(--header-bg)] border-[var(--header-border)] backdrop-blur supports-[backdrop-filter]:bg-[var(--header-bg)]">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-semibold">Sukamaju Coffee</span>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      </header>
+
+      <div className="container mx-auto flex-1 w-full px-4 py-6 grid gap-6 md:grid-cols-[240px_1fr]">
+        <aside className="hidden md:block">
+          <nav className="space-y-2 text-sm bg-[var(--sidebar-bg)] text-[var(--sidebar-text)]">
+            {categories.map((cat) => {
+              const href =
+                cat === "ALL"
+                  ? "/"
+                  : `/?category=${cat === "Kopi Susu" ? "KOPI_SUSU" : cat === "Kopi Hitam" ? "KOPI_HITAM" : "SELAIN_KOPI"}`;
+              const isActive = activeCat === cat;
+              return (
+                <Link
+                  key={cat}
+                  href={href}
+                  className={
+                    "block w-full rounded-md px-3 py-2 text-left hover:bg-[var(--sidebar-hover-bg)] hover:text-[var(--sidebar-hover-text)] transition-colors " +
+                    (isActive ? " bg-[var(--sidebar-active-bg)] text-[var(--sidebar-active-text)]" : "")
+                  }
+                >
+                  {cat}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <main className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Menu</h1>
+            <p className="text-sm text-[var(--muted-foreground)]">{activeCat === "ALL" ? "All products" : activeCat}</p>
+          </div>
+
+          <div className="grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((item) => (
+              <Card key={item.id} className="overflow-hidden bg-[var(--card-bg)] text-[var(--card-text)] h-full flex flex-col">
+                <div className="relative w-full flex-1 min-h-[140px] overflow-hidden bg-[var(--card-bg)]">
+                  <Image
+                    src={item.imagePath}
+                    alt={item.title}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover"
+                    priority={false}
+                  />
+                </div>
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-base">{item.title}</CardTitle>
+                    <span className="shrink-0 rounded-md bg-[var(--tag-bg)] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--tag-text)]">
+                      {enumToDisplay(item.category as any)}
+                    </span>
+                  </div>
+                  {item.description && (
+                    <CardDescription className="text-[var(--muted-foreground)]">{item.description}</CardDescription>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  {typeof item.price === "number" && (
+                    <div className="font-semibold text-[var(--card-price)]">Rp {item.price.toLocaleString("id-ID")}</div>
+                  )}
+                </CardContent>
+                <CardFooter className="text-xs">In-stock</CardFooter>
+              </Card>
+            ))}
+          </div>
+        </main>
+      </div>
+
+      <footer className="mt-auto border-t bg-[var(--footer-bg)] border-[var(--footer-border)]">
+        <div className="container mx-auto px-4 py-6 text-sm text-[var(--muted-foreground)]">
+          © {new Date().getFullYear()} Sukamaju Coffee. All rights reserved.
+        </div>
       </footer>
     </div>
   );

@@ -1,0 +1,29 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  KOPI_SUSU
+  KOPI_HITAM
+  SELAIN_KOPI
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  title       String
+  category    Category
+  imagePath   String
+  price       Int?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
