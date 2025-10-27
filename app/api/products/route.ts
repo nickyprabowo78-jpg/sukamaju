@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import prisma from "@/lib/prisma";
+import { listProducts, createProduct } from "@/lib/data/products";
 
 const CategoryEnum = z.enum(["KOPI_SUSU", "KOPI_HITAM", "SELAIN_KOPI"]);
 
@@ -16,14 +16,11 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const category = searchParams.get("category");
 
-  const where = category && CategoryEnum.safeParse(category).success
-    ? { category: category as any }
-    : undefined;
-
-  const products = await prisma.product.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-  });
+  const products = await listProducts(
+    category && CategoryEnum.safeParse(category).success
+      ? { category: category as any }
+      : undefined as any
+  );
 
   return NextResponse.json(products);
 }
@@ -33,9 +30,7 @@ export async function POST(request: Request) {
     const json = await request.json();
     const parsed = createProductSchema.parse(json);
 
-    const created = await prisma.product.create({
-      data: parsed,
-    });
+    const created = await createProduct(parsed as any);
 
     return NextResponse.json(created, { status: 201 });
   } catch (err: any) {

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import prisma from "@/lib/prisma";
+import { listProducts } from "@/lib/data/products";
 import {
   Card,
   CardHeader,
@@ -26,8 +26,11 @@ export default async function Home({
   const qp = typeof searchParams?.category === "string" ? searchParams!.category : "ALL";
   const activeCat: Category = qp === "KOPI_SUSU" || qp === "KOPI_HITAM" || qp === "SELAIN_KOPI" ? enumToDisplay(qp) as Category : "ALL";
 
-  const where = qp === "KOPI_SUSU" || qp === "KOPI_HITAM" || qp === "SELAIN_KOPI" ? { category: qp as any } : undefined;
-  const products = await prisma.product.findMany({ where, orderBy: { createdAt: "desc" } });
+  const products = await listProducts(
+    qp === "KOPI_SUSU" || qp === "KOPI_HITAM" || qp === "SELAIN_KOPI"
+      ? { category: qp as any }
+      : undefined
+  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -35,6 +38,11 @@ export default async function Home({
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-lg font-semibold">Sukamaju Coffee</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link href="/about" className="text-sm hover:underline">
+              About
+            </Link>
           </div>
         </div>
       </header>

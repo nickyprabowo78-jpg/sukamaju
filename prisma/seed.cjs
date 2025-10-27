@@ -58,6 +58,22 @@ async function main() {
     await prisma.product.createMany({ data });
   }
 
+  // Upsert About page
+  await prisma.page.upsert({
+    where: { slug: "about" },
+    create: {
+      slug: "about",
+      title: "Tentang Sukamaju Coffee",
+      content:
+        "Sukamaju Coffee adalah kedai kopi lokal yang menyajikan racikan kopi terbaik dan minuman favorit lainnya. Kami percaya setiap cangkir punya cerita—datang dan temukan cerita Anda.",
+      published: true,
+    },
+    update: {
+      title: "Tentang Sukamaju Coffee",
+      published: true,
+    },
+  });
+
   console.log(`Seeded ${data.length} products.`);
 }
 
